@@ -9,6 +9,7 @@
  * contact + ambient shadow, and a light-dependent sheen (`light` = angle).
  */
 import type { MockupKind } from '~/data/products';
+import { markOnly, wordmarkOnly, palettes } from '~/brand/logo.mjs';
 
 export type Variant =
   | 'pp' | 'pp-paper' | 'bakery' | 'studio'          // card
@@ -37,6 +38,7 @@ const menus = {
   wine: { slug: 'ՆՄՈՒՇ · SAMPLE', title: 'Գինու քարտ', items: ['Արենի', 'Ոսկեհատ', 'Խնդողնի', 'Վարդագույն', 'Կարմիր անապակ', 'Սպիտակ անապակ'] },
 };
 const menu = menus[v === 'wine' ? 'wine' : 'cafe'];
+const brandP = v === 'pp-paper' ? palettes.light : palettes.dark;
 // Scalloped sticker outline
 const scallop = (() => {
   const n = 18, R = 96, r = 8; let d = '';
@@ -53,9 +55,9 @@ const scallop = (() => {
   {kind === 'card' && (
     <div class="obj card tex">
       {(v === 'pp' || v === 'pp-paper') && (<>
-        <div class="c-mono"><span>P</span></div>
+        <div class="c-mark" set:html={markOnly(brandP)} />
         <div class="c-line"></div>
-        <div class="c-word">PRINT PLACE</div>
+        <div class="c-word" set:html={wordmarkOnly(brandP)} />
         <div class="c-meta">+374 94 66 96 90<br />Davtashen · Yerevan</div>
       </>)}
       {v === 'bakery' && (<>
@@ -79,7 +81,9 @@ const scallop = (() => {
       {v === 'cafe' && <svg class="cf-cup" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#f3ead6" stroke-width="2.5" /><circle cx="50" cy="50" r="30" fill="none" stroke="#f3ead6" stroke-width="1.2" opacity=".6" /><path d="M38 40h20v12a10 10 0 0 1-20 0zM58 43h4a4 4 0 0 1 0 8h-4" fill="none" stroke="#f3ead6" stroke-width="2.5" stroke-linejoin="round" /></svg>}
       {v === 'gift' && <div class="gf-lines"></div>}
       <div class="pl-top">
-        <span class:list={['pl-word', v === 'gift' && 'gf-foil']}>{v === 'cafe' ? 'ՍՐՃԱՐԱՆ' : v === 'gift' ? 'GIFT CARD' : 'PRINT PLACE'}</span>
+        {v === 'pp'
+          ? <span class="pl-wm" set:html={wordmarkOnly(palettes.dark)} />
+          : <span class:list={['pl-word', v === 'gift' && 'gf-foil']}>{v === 'cafe' ? 'ՍՐՃԱՐԱՆ' : 'GIFT CARD'}</span>}
         <span class="pl-kind">{v === 'pp' ? 'LOYALTY' : 'SAMPLE'}</span>
       </div>
       <div class:list={['pl-big', v === 'gift' && 'gf-foil']}>
@@ -98,7 +102,7 @@ const scallop = (() => {
       {v === 'pp' && (
         <div class="st-body tex">
           <svg viewBox="0 0 200 200" class="st-ring"><defs><path id="stc" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" /></defs><text><textPath href="#stc" textLength="462">ՏՊՎԱԾ Է ԵՐԵՎԱՆՈՒՄ • PRINTED IN YEREVAN • </textPath></text></svg>
-          <div class="st-core"><span>P</span></div>
+          <div class="st-core"><span class="st-mark" set:html={markOnly(palettes.dark)} /></div>
         </div>
       )}
       {v === 'hello' && (
@@ -206,15 +210,12 @@ const scallop = (() => {
   /* ---------------- Business card 90×50 ---------------- */
   .card { aspect-ratio: 90 / 50; border-radius: 1.2cqw; overflow: hidden; color: #f5f3ec; --edge: #06120f;
     background: radial-gradient(120% 140% at 0% 0%, #1b4038 0%, #0f2622 55%, #0b1d1a 100%); }
-  .c-mono { position: absolute; top: 9cqw; right: 8cqw; width: 11cqw; height: 11cqw; border-radius: 50%; border: 0.45cqw solid #4fd1ab; display: grid; place-items: center; }
-  .c-mono span { font-family: var(--font-display); font-size: 6.5cqw; font-weight: 500; color: #4fd1ab; line-height: 1; transform: translateY(.3cqw); }
+  .c-mark { position: absolute; top: 7cqw; right: 8cqw; width: 8.5cqw; }
   .c-line { position: absolute; left: 8cqw; top: 9cqw; width: 6cqw; height: 0.45cqw; background: #4fd1ab; }
-  .c-word { position: absolute; left: 8cqw; bottom: 16cqw; font-weight: 700; font-size: 6cqw; letter-spacing: .14em; }
+  .c-word { position: absolute; left: 8cqw; bottom: 17cqw; width: 46cqw; }
   .c-meta { position: absolute; left: 8cqw; bottom: 6.5cqw; font-family: var(--font-mono); font-size: 2.7cqw; letter-spacing: .06em; color: #a9bdb6; line-height: 1.45; }
   .v-pp-paper .card { background: radial-gradient(120% 140% at 0% 0%, #ffffff 0%, #f5f3ec 60%, #e7e3d7 100%); color: #0f2622; --edge: #cfc9b8; }
   .v-pp-paper .c-meta { color: #5a6563; }
-  .v-pp-paper .c-mono { border-color: #1e7a5a; }
-  .v-pp-paper .c-mono span { color: #1e7a5a; }
   .v-pp-paper .c-line { background: #1e7a5a; }
 
   .v-bakery .card { background: radial-gradient(130% 120% at 10% 0%, #fdf8ee 0%, #f3ead6 70%, #e9dcc0 100%); color: #8a3f27; --edge: #d8c7a4; }
@@ -238,6 +239,7 @@ const scallop = (() => {
     background: repeating-radial-gradient(circle at 110% -10%, rgba(255,255,255,.07) 0 0.4cqw, transparent 0.4cqw 2.2cqw); }
   .pl-top { position: absolute; left: 7cqw; right: 7cqw; top: 7cqw; display: flex; justify-content: space-between; align-items: baseline; z-index: 1; }
   .pl-word { font-weight: 700; letter-spacing: .14em; font-size: 4.6cqw; }
+  .pl-wm { display: block; width: 36cqw; align-self: center; }
   .pl-kind { font-family: var(--font-mono); font-size: 3cqw; letter-spacing: .12em; color: #bff3e2; }
   .pl-big { position: absolute; left: 7cqw; top: 19cqw; font-family: var(--font-display); font-stretch: 87%; font-size: 9.5cqw; line-height: .98; letter-spacing: -0.01em; z-index: 1; }
   .pl-bar { position: absolute; left: 7cqw; bottom: 7cqw; width: 42cqw; background: #f5f3ec; border-radius: 1cqw; padding: 1.6cqw 2cqw 1cqw; z-index: 1; }
@@ -259,7 +261,7 @@ const scallop = (() => {
   .st-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
   .st-ring text { font-family: var(--font-mono); font-size: 13px; letter-spacing: .5px; fill: #0b1d1a; font-weight: 500; }
   .st-core { position: absolute; inset: 27%; border-radius: 50%; background: #0f2622; display: grid; place-items: center; }
-  .st-core span { font-family: var(--font-display); color: #4fd1ab; font-size: 26cqw; line-height: 1; transform: translateY(1cqw); }
+  .st-mark { display: block; width: 24cqw; transform: translateX(3%); }
   .hl { background: #e8a25c; display: grid; place-content: center; text-align: center; }
   .hl-word { font-family: var(--font-display); font-stretch: 87%; font-size: 28cqw; line-height: 1; color: #121a1c; letter-spacing: -0.03em; }
   .hl-sub { font-family: var(--font-mono); font-size: 6cqw; letter-spacing: .12em; color: #5e2a1a; margin-top: 3cqw; }

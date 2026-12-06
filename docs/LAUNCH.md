@@ -10,7 +10,7 @@ Status as of **2026-12-06**. Nothing is committed, deployed, or changed in DNS y
 | Visual design and responsive layouts (desktop, tablet, mobile) | ✅ Complete and reviewed |
 | Build, accessibility, SEO, security, performance | ✅ Verified (see §2) |
 | Business content | ⚠️ Placeholders remain and need owner confirmation (see §3, §4) |
-| Hosting and DNS | ⏳ Not started: needs a new Cloudflare account and a nameserver change (see §5, §6) |
+| Hosting and DNS | 🟡 Zone ready in the new **PrintPlace** Cloudflare account (pending); email records verified identical. Pages project deferred until publication is approved. Nameservers not changed (see §5, §6) |
 
 **Summary:** the website is technically ready. Launch depends on the owner confirming the business facts, a small copy pass, and a careful DNS move that keeps the existing **Microsoft 365 email** working.
 
@@ -57,7 +57,7 @@ These are from the final production build. None of them have been re-run since.
 ### Strongly recommended before launch (small)
 
 - **Opening hours.** The site currently shows "To be confirmed".
-- **The official vector logo.** The header uses a placeholder lockup (`src/components/Logo.astro`).
+- **The original vector logo file, if one exists.** The site now uses the owner's logo as a **flat vector approximation**, rebuilt from the supplied raster image (`src/brand/logo.mjs`; files in `public/brand/`). An original AI/SVG/PDF would allow an exact match.
 
 ### Optional future improvements
 
@@ -71,7 +71,7 @@ These are from the final production build. None of them have been re-run since.
 
 1. Confirmation of the phone numbers, which number has WhatsApp, and whether 010 50 52 50 is still in use.
 2. Opening hours, including weekends and holidays.
-3. The official logo as a vector file (SVG, AI, PDF or CDR), plus the exact brand colours.
+3. The original logo source file (SVG, AI, PDF or CDR), if one exists, plus the exact brand colours. The current flat version is an approximation of the supplied image.
 4. The confirmed list of products and services, including whether plastic cards are still a core line.
 5. A business email to publish. **Also: who administers the Microsoft 365 account for printplace.am?** (see §6)
 6. Approval of the Armenian copy, and a native reviewer for Russian and English.
@@ -79,8 +79,10 @@ These are from the final production build. None of them have been re-run since.
 
 ## 5. Cloudflare Pages configuration
 
-1. **Push the repository to GitHub** (after the commit is approved). Either merge `feature/printplace-v2` into `master`, or use the feature branch as the production branch.
-2. **Create the project:** Cloudflare dashboard → *Workers & Pages* → *Create* → *Pages* → *Connect to Git* → select the repository.
+**Status: deferred.** The project has not been created. Cloudflare's docs don't confirm that creating a Git-connected project avoids an initial build, so it will be created only when publication is approved. Creating it *is* the publication step to `printplace.pages.dev`.
+
+1. **The code is already on GitHub:** `har17bar/g-card`, branch `feature/printplace-v2`, commit `cf52962`. Either merge into `master` first, or use the feature branch as the production branch.
+2. **Create the project (on approval):** dashboard → **PrintPlace** account → *Workers & Pages* → *Create* → *Pages* → *Import an existing Git repository* → authorize GitHub for `har17bar/g-card` → select the repository.
 3. **Build settings:**
 
 | Setting | Value |
@@ -122,14 +124,25 @@ No `wrangler` configuration, Workers, databases or other services are needed.
 
 **Limitation:** a zone cannot be listed in full without access to it. The table covers every apex record type and all common subdomains I probed (www, mail, webmail, ftp, Microsoft 365 and other DKIM names). There could be other, uncommon names. Ask the Microsoft 365 administrator to confirm the record list in their *Domains* settings.
 
+### Current state (verified 2026-12-06)
+
+- **Done:** `printplace.am` added to the **PrintPlace** account (`f5e170157c59ba22e5efdc9596c204c5`). Zone ID `bd0a3e5edd81f994dee0526824e9672f`, **Free** plan, status **pending**.
+- **New nameservers:** **`maya.ns.cloudflare.com`** and **`nitin.ns.cloudflare.com`**. This is a different pair from the old `khalid`/`lia`, so the two zones don't conflict.
+- **Email records:** all 8 Microsoft 365 records were imported, and they answer **identically** on `maya`, on `nitin`, and on the current authoritative `khalid`. That covers MX (priority 0), SPF, DMARC, autodiscover, both DKIM selectors, enterpriseregistration and enterpriseenrollment.
+- **Fixed:** Cloudflare's import had set all 5 CNAMEs to **Proxied**. On an active zone that would break autodiscover and DKIM, and with DMARC `quarantine` mail could land in spam. All 5 are now **DNS only**. The API listing confirms the zone holds exactly 8 records with 0 proxied.
+- **Note:** a pending zone doesn't proxy yet, so `dig` alone cannot reveal proxy status. Always check the *Proxy status* column in the dashboard (or the API).
+- **No website records exist yet:** none for `@` or `www`.
+- **Not changed:** the name.am nameservers, the old zone, Microsoft 365.
+- To re-check at any time, `dig +short MX printplace.am @maya.ns.cloudflare.com` should match `dig +short MX printplace.am @khalid.ns.cloudflare.com`. Do the same for the other seven records in the table above.
+
 ### Steps
 
-1. **Before anything else, confirm the email situation with the owner.** Is `@printplace.am` email in active use, and who administers Microsoft 365?
-2. **Create the new Cloudflare account** and *Add a site* → `printplace.am` (Free plan). Cloudflare scans existing records; **compare the result against the table above and add anything missing by hand**.
-   - Set every CNAME to **DNS only (grey cloud)**. Do not proxy the Microsoft 365 records.
-   - Write down the two nameservers Cloudflare assigns. They will normally differ from `khalid`/`lia`. If the dashboard shows anything unusual about the domain being in another account, stop and follow its instructions before changing the registrar.
-3. **Set up the Pages project** (§5, steps 1–4) and approve the preview.
-4. **At name.am, replace the nameservers** with the new pair. Change nothing else, and keep the registrar lock on.
+1. **Confirm the email situation with the owner.** Is `@printplace.am` email in active use, and who administers Microsoft 365?
+2. ✅ **Zone created and records verified** (see above).
+3. **On publication approval:** create the Pages project (§5) and check `printplace.pages.dev`.
+4. **At name.am, replace the nameservers** with `maya.ns.cloudflare.com` and `nitin.ns.cloudflare.com`. Change nothing else, and keep the registrar lock on. Just before doing this:
+   - re-run the record check;
+   - confirm in the dashboard that every record shows **DNS only (grey cloud)**.
 5. **Wait for Cloudflare to show the zone as *Active*.** This usually takes minutes to a few hours; allow up to 12 hours (the parent NS TTL). During the switchover both the old and the new zone serve identical email records, so mail keeps flowing.
 6. **Verify email** once the zone is active:
    - `dig MX printplace.am +short` and `dig CNAME selector1._domainkey.printplace.am +short` return the values above;
@@ -145,14 +158,12 @@ No `wrangler` configuration, Workers, databases or other services are needed.
 
 ## 7. Git
 
-The current branch is `feature/printplace-v2`, and the local tag `legacy/g-card-2021` archives the old site (not pushed). The working tree contains:
-- 63 staged deletions (the legacy site);
-- 1 modified file (`.gitignore`);
-- the new project as untracked files.
+- The website is committed as `cf52962` on `feature/printplace-v2` and pushed to `har17bar/g-card`. The repository is **public**.
+- `master` is untouched.
+- The local tag `legacy/g-card-2021` archives the old site and has **not** been pushed.
+- No secret-like files were committed; `screenshots/`, `dist/` and `node_modules/` are ignored.
 
-No secret-like files are present, and `screenshots/`, `dist/` and `node_modules/` are ignored.
-
-Proposed commit message (not committed):
+Commit message used:
 
 ```
 Rebuild printplace.am as a static Astro site (HY/RU/EN)

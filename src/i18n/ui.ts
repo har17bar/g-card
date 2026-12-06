@@ -119,7 +119,6 @@ const hy = {
     follow: 'Հետևեք',
     contact: 'Կապ',
     explore: 'Կայքում',
-    prototype: 'Կայքը մշակման փուլում է',
   },
 };
 
@@ -229,7 +228,6 @@ const ru: Dict = {
     follow: 'Мы в соцсетях',
     contact: 'Контакты',
     explore: 'На сайте',
-    prototype: 'Сайт в разработке',
   },
 };
 
@@ -337,7 +335,6 @@ const en: Dict = {
     follow: 'Follow',
     contact: 'Contact',
     explore: 'On this site',
-    prototype: 'Website in development',
   },
 };
 

@@ -86,7 +86,9 @@ const isCurrent = (m: string) => m !== '#' && path.startsWith(m);
   .nav-link:hover, .nav-link[aria-current] { color: var(--color-ink); }
   .nav-link[aria-current]::after { transform: scaleX(1); }
   .nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
-  .site-header.is-dark:not(.is-scrolled) :global(.logo),
+  .site-header.is-dark:not(.is-scrolled) :global(.logo) {
+    --lg-body: #f5f3ec; --lg-crescent: #34d27b; --lg-nib: #2cc9a6; --lg-place: #3fd3a5; --lg-accent: #1e9e6e;
+  }
   .site-header.is-dark:not(.is-scrolled) .nav-link,
   .site-header.is-dark:not(.is-scrolled) .menu-btn { color: var(--color-paper); }
   .site-header.is-dark:not(.is-scrolled) .menu-btn { box-shadow: inset 0 0 0 1px rgba(245,243,236,.25); }
