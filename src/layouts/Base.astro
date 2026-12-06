@@ -25,7 +25,7 @@ const preload: Record<Locale, string[]> = {
   en: [serifLatin, sansLatin, monoLatin],
 };
 
-// Structured data: verified facts only (hours/email omitted until confirmed)
+// Structured data: verified/owner-provided facts only (email omitted until confirmed)
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'LocalBusiness',
@@ -41,6 +41,12 @@ const jsonLd = {
   },
   sameAs: [business.instagram, business.yandexMaps],
   paymentAccepted: 'Cash, Credit Card',
+  openingHoursSpecification: business.hours.map((h) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: h.days,
+    opens: h.opens,
+    closes: h.closes,
+  })),
 };
 ---
 <!doctype html>

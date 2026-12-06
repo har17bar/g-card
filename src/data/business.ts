@@ -25,8 +25,11 @@ export const business = {
   // VERIFIED: Yandex Maps, 2026-12-06. Update manually; always show with date.
   rating: { value: '5.0', count: 19, source: 'Yandex Maps', checked: '2026-12' },
 
-  // TODO(owner): working hours are not yet confirmed. null = show placeholder.
-  hours: null as null | string,
+  // Opening hours, provided by the owner (2026-12-07). Sunday: closed.
+  hours: [
+    { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '10:00', closes: '19:00' },
+    { days: ['Saturday'], opens: '10:00', closes: '13:00' },
+  ],
   // TODO(owner): business email not published anywhere yet.
   email: null as null | string,
 } as const;

@@ -28,8 +28,9 @@ const t = ui[locale];
       <dl class="facts mt-12" data-reveal style="--i:5">
         <div>
           <dt class="slug text-muted">{t.visit.hours}</dt>
-          {/* TODO(owner): opening hours */}
-          <dd class="mt-2 text-lg">{business.hours ?? <span class="tbd">{t.visit.hoursTbd}</span>}</dd>
+          <dd class="mt-2 text-lg leading-relaxed">
+            {t.visit.schedule.map(([d, h]) => <span class="block"><span class="text-muted">{d}</span> {h}</span>)}
+          </dd>
         </div>
         <div>
           <dt class="slug text-muted">{t.visit.quick}</dt>
@@ -113,8 +114,6 @@ const t = ui[locale];
   .visit { background: var(--color-paper-2); }
   .facts { display: grid; gap: 1.75rem; border-top: 1px solid var(--color-rule); padding-top: 1.75rem; }
   @media (min-width: 640px) { .facts { grid-template-columns: 1fr 1fr; } .facts > div:last-child { grid-column: 1 / -1; } }
-  .tbd { display: inline-flex; align-items: center; gap: .5rem; color: var(--color-muted); }
-  .tbd::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #d9a441; }
   .route { align-self: center; }
   .route .sign { font: 500 8.5px var(--font-mono); letter-spacing: .08em; fill: #b3261e; }
   .route .lbl text { font: 500 11px var(--font-mono); letter-spacing: .12em; fill: #121a1c; }
