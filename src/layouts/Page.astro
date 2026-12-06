@@ -1,0 +1,24 @@
+---
+import Base from './Base.astro';
+import Header from '~/components/Header.astro';
+import Footer from '~/components/Footer.astro';
+import MobileBar from '~/components/MobileBar.astro';
+import type { Locale } from '~/i18n/ui';
+
+interface Props {
+  locale: Locale;
+  path: string;
+  title?: string;
+  description?: string;
+  jsonLd?: object[];
+  footerCta?: boolean;
+  headerTone?: 'light' | 'dark';
+}
+const { locale, path, title, description, jsonLd, footerCta = true, headerTone = 'light' } = Astro.props;
+---
+<Base locale={locale} path={path} title={title} description={description} jsonLd={jsonLd}>
+  <Header locale={locale} path={path} tone={headerTone} />
+  <main id="main"><slot /></main>
+  <Footer locale={locale} path={path} cta={footerCta} />
+  <MobileBar locale={locale} />
+</Base>

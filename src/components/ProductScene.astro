@@ -1,0 +1,103 @@
+---
+/**
+ * Large "specimen" composition for a product page: a few sample pieces of
+ * the product laid out on a proof-sheet panel. Positions are in container units.
+ */
+import Mockup from './mockups/Mockup.astro';
+import type { MockupKind } from '~/data/products';
+import type { Variant } from './mockups/Mockup.astro';
+
+type Piece = { k: MockupKind; x: number; y: number; w: number; r: number; v?: Variant; l?: number };
+
+interface Props { kind: MockupKind; index: number; total: number; caption: string }
+const { kind, index, total, caption } = Astro.props;
+
+const scenes: Record<MockupKind, Piece[]> = {
+  card: [
+    { k: 'card', v: 'studio', x: 40, y: 34, w: 54, r: -11, l: 140 },
+    { k: 'card', v: 'bakery', x: 60, y: 58, w: 56, r: 5, l: 110 },
+    { k: 'card', v: 'pp', x: 30, y: 81, w: 40, r: -19, l: 150 },
+  ],
+  plastic: [
+    { k: 'plastic', v: 'cafe', x: 36, y: 40, w: 52, r: -15, l: 135 },
+    { k: 'plastic', v: 'gift', x: 52, y: 52, w: 52, r: -3, l: 120 },
+    { k: 'plastic', v: 'pp', x: 66, y: 64, w: 54, r: 9, l: 105 },
+  ],
+  sticker: [
+    { k: 'label', v: 'honey', x: 36, y: 40, w: 48, r: -6 },
+    { k: 'sticker', v: 'pp', x: 72, y: 32, w: 30, r: 10 },
+    { k: 'sticker', v: 'new', x: 64, y: 72, w: 28, r: -12 },
+    { k: 'sticker', v: 'hello', x: 26, y: 77, w: 20, r: 8 },
+  ],
+  menu: [
+    { k: 'menu', v: 'wine', x: 61, y: 50, w: 40, r: 7, l: 100 },
+    { k: 'menu', v: 'cafe', x: 38, y: 48, w: 41, r: -6, l: 130 },
+    { k: 'sticker', v: 'new', x: 82, y: 18, w: 17, r: 12 },
+  ],
+  badge: [
+    { k: 'badge', v: 'staff', x: 36, y: 46, w: 29, r: -7 },
+    { k: 'badge', v: 'speaker', x: 63, y: 42, w: 29, r: 6 },
+    { k: 'plastic', v: 'gift', x: 72, y: 83, w: 36, r: -10 },
+  ],
+  uv: [
+    { k: 'uv', v: 'acrylic', x: 43, y: 42, w: 58, r: -4, l: 125 },
+    { k: 'uv', v: 'coaster', x: 74, y: 74, w: 32, r: 0 },
+  ],
+  label: [{ k: 'label', v: 'jam', x: 50, y: 50, w: 60, r: -4 }],
+};
+const pieces = scenes[kind];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<figure class="scene crop" data-scene aria-hidden="true">
+  <div class="scene-tilt">
+    {pieces.map((p, i) => (
+      <div class="piece" style={`--x:${p.x};--y:${p.y};--w:${p.w};--r:${p.r};--n:${i}`}>
+        <Mockup kind={p.k} variant={p.v} light={p.l} />
+      </div>
+    ))}
+  </div>
+  <span class="scene-count slug">{pad(index)} / {pad(total)}</span>
+  <span class="scene-cap slug">{caption}</span>
+</figure>
+
+<style>
+  .scene {
+    --c: var(--color-ink);
+    position: relative; width: 100%; aspect-ratio: 1 / 0.92; border-radius: 6px;
+    background: radial-gradient(110% 90% at 35% 25%, #f8f6f0 0%, var(--color-paper-2) 60%, var(--color-paper-3) 100%);
+    container-type: size; perspective: 1400px;
+    --mx: 0; --my: 0;
+  }
+  .scene-tilt {
+    position: absolute; inset: 0; transform-style: preserve-3d;
+    transform: rotateX(calc(var(--my) * -3deg)) rotateY(calc(var(--mx) * 4deg));
+    transition: transform .7s var(--ease-out-quart);
+  }
+  .piece {
+    position: absolute; left: 0; top: 0; width: calc(var(--w) * 1cqw);
+    translate: calc(var(--x) * 1cqw - 50%) calc(var(--y) * 1cqh - 50%);
+    rotate: calc(var(--r) * 1deg);
+  }
+  .js .piece { animation: piece-in 1.1s var(--ease-out-expo) both; animation-delay: calc(150ms + var(--n) * 110ms); }
+  @keyframes piece-in { from { opacity: 0; scale: 1.1; rotate: calc((var(--r) - 6) * 1deg); } }
+  .scene-count, .scene-cap { position: absolute; font-size: .66rem; color: var(--color-muted); }
+  .scene-count { right: 1rem; top: .9rem; }
+  .scene-cap { left: 1rem; bottom: .9rem; }
+  @media (prefers-reduced-motion: reduce) {
+    .js .piece { animation: none; }
+    .scene-tilt { transform: none; transition: none; }
+  }
+</style>
+
+<script>
+  if (matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-scene]').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+        el.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+      });
+      el.addEventListener('pointerleave', () => { el.style.setProperty('--mx', '0'); el.style.setProperty('--my', '0'); });
+    });
+  }
+</script>

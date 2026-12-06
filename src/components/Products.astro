@@ -1,0 +1,100 @@
+---
+import Mockup from './mockups/Mockup.astro';
+import Icon from './Icon.astro';
+import { ui, localePath, type Locale } from '~/i18n/ui';
+import { products } from '~/data/products';
+
+/** `page` = used as the main heading of /products/ (h1, no section number). */
+interface Props { locale: Locale; page?: boolean }
+const { locale, page = false } = Astro.props;
+const t = ui[locale];
+const Heading = page ? 'h1' : 'h2';
+---
+<section id="products" class:list={['relative', page ? 'pt-36 pb-24 lg:pt-48 lg:pb-36' : 'py-24 lg:py-36']} aria-labelledby="products-title">
+  <div class="shell grid gap-12 lg:grid-cols-12 lg:gap-8">
+    <header class="lg:col-span-4">
+      <div class="lg:sticky lg:top-28">
+        <p class="slug text-emerald" data-reveal>{t.products.slug}</p>
+        <Heading id="products-title" class:list={['display mt-5', page ? 'text-[clamp(2.8rem,6vw,5.2rem)]' : 'text-[clamp(2.4rem,5vw,4.2rem)]']} data-reveal style="--i:1">{t.products.title}</Heading>
+        <p class="mt-6 max-w-sm text-muted" data-reveal style="--i:2">{t.products.intro}</p>
+      </div>
+    </header>
+
+    <ol class="lg:col-span-8 border-b border-rule">
+      {products.map((p, i) => (
+        <li class="row-wrap border-t border-rule" data-reveal style={`--i:${i % 3}`}>
+          <a class="row group" href={localePath(locale, `/products/${p.id}/`)}>
+            <span class="row-num slug">{String(i + 1).padStart(2, '0')}</span>
+            <span class="row-body">
+              <span class="row-name display">{p.name[locale]}</span>
+              <span class="row-text">{p.text[locale]}</span>
+              <span class="row-tags">{p.tags[locale].map((tag) => <span class="slug">{tag}</span>)}</span>
+            </span>
+            <span class="row-preview" aria-hidden="true"><Mockup kind={p.mockup} variant={p.sample} /></span>
+            <span class="row-cta">
+              <span class="row-ask">{t.products.more}</span>
+              <span class="row-arrow"><Icon name="arrow" size={18} /></span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .row {
+    position: relative; display: grid; align-items: center;
+    grid-template-columns: 2.5rem 1fr auto; gap: 1rem 1.25rem;
+    padding: 1.75rem 0;
+  }
+  .row-num { color: var(--color-muted); align-self: start; padding-top: .9rem; }
+  .row-body { display: grid; gap: .55rem; min-width: 0; }
+  .row-name { font-size: clamp(1.75rem, 3.4vw, 2.75rem); transition: color .35s var(--ease-out-quart), translate .5s var(--ease-out-expo); }
+  .row-text { color: var(--color-muted); max-width: 28rem; text-wrap: pretty; }
+  .row-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .2rem; }
+  .row-tags .slug { font-size: .66rem; padding: .3rem .55rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--color-rule); color: var(--color-ink-2); }
+
+  .row-cta { display: flex; align-items: center; gap: .75rem; }
+  .row-ask { display: none; font-weight: 600; font-size: .95rem; opacity: 0; translate: 8px 0; transition: opacity .3s, translate .4s var(--ease-out-expo); }
+  .row-arrow {
+    display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--color-rule);
+    transition: background-color .3s, color .3s, box-shadow .3s, rotate .4s var(--ease-out-expo);
+    rotate: -45deg;
+  }
+
+  /* Preview: inline thumbnail on small screens, floating reveal on desktop */
+  .row-preview { display: none; }
+
+  .row:hover .row-name, .row:focus-visible .row-name { color: var(--color-emerald); }
+  .row:hover .row-arrow, .row:focus-visible .row-arrow { background: var(--color-emerald); color: #fff; box-shadow: none; rotate: 0deg; }
+
+  @media (max-width: 639px) {
+    .row { grid-template-columns: 1fr 5.5rem; padding: 1.5rem 0; }
+    .row-num { display: none; }
+    .row-preview { display: block; grid-column: 2; grid-row: 1; width: 5.5rem; rotate: -5deg; }
+    .row-cta { grid-column: 1 / -1; }
+    .row-arrow { width: 2.5rem; height: 2.5rem; rotate: 0deg; }
+    .row-ask { display: inline; opacity: 1; translate: 0; order: 2; }
+  }
+
+  @media (min-width: 640px) {
+    .row-ask { display: inline; }
+    .row:hover .row-ask, .row:focus-visible .row-ask { opacity: 1; translate: 0 0; }
+  }
+
+  @media (min-width: 1024px) and (hover: hover) {
+    .row-preview {
+      display: block; position: absolute; right: 8.75rem; top: 50%; width: 10.5rem; z-index: 2;
+      pointer-events: none; opacity: 0;
+      translate: 0 -40%; rotate: 8deg; scale: .9;
+      transition: opacity .35s var(--ease-out-quart), translate .6s var(--ease-out-expo), rotate .6s var(--ease-out-expo), scale .6s var(--ease-out-expo);
+    }
+    .row:hover .row-preview, .row:focus-visible .row-preview { opacity: 1; translate: 0 -50%; rotate: -4deg; scale: 1; }
+    .row:hover .row-name { translate: .5rem 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .row-preview, .row-name, .row-arrow, .row-ask { transition: none !important; }
+  }
+</style>

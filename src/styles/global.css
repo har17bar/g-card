@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+/* Fonts: OFL, self-hosted via Fontsource, split by script (unicode-range) */
+@import "./fonts.css";
+
+/* ------------------------------------------------------------------ *
+ * Design tokens: "Emerald Proof"
+ * Brand greens sampled from the PrintPlace logo/signage (approximate,
+ * replace with exact values once the vector logo arrives).
+ * ------------------------------------------------------------------ */
+@theme {
+  --color-paper: #f5f3ec;
+  --color-paper-2: #ece9df;
+  --color-paper-3: #e2ded1;
+  --color-rule: #d6d1c3;
+  --color-ink: #121a1c;
+  --color-ink-2: #2b3537;
+  --color-muted: #5a6563;
+
+  --color-jade-950: #0b1d1a;
+  --color-jade-900: #0f2622;
+  --color-jade-800: #16352f;
+  --color-jade-700: #20493f;
+  --color-emerald: #1a6f51;
+  --color-emerald-600: #155d44;
+  --color-mint: #4fd1ab;
+  --color-sage: #a9bdb6;
+
+  --font-display: "Noto Serif Variable", "Noto Serif Armenian Variable", Georgia, serif;
+  --font-sans: "Google Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Iosevka Charon Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    scroll-padding-top: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  ::selection { background: var(--color-mint); color: var(--color-jade-950); }
+  :focus-visible {
+    outline: 2px solid var(--color-emerald);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  .on-dark :focus-visible { outline-color: var(--color-mint); }
+  img, svg { display: block; }
+}
+
+@layer components {
+  /* Editorial display type: semi-condensed serif */
+  .display {
+    font-family: var(--font-display);
+    font-stretch: 87%;
+    font-weight: 450;
+    letter-spacing: -0.028em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  /* Armenian words are long; tighten scale a step for hy */
+  :lang(hy) .display { letter-spacing: -0.02em; }
+
+  /* Monospace slug line, like job info printed in a proof's margin */
+  .slug {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.3;
+  }
+  /* Iosevka's Armenian caps are hard to read at small sizes: use Google Sans for hy labels */
+  .slug:lang(hy) { font-family: var(--font-sans); font-weight: 500; letter-spacing: .1em; font-size: .72rem; }
+
+  .shell {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    height: 3.25rem; padding-inline: 1.4rem;
+    border-radius: 999px;
+    font-weight: 600; font-size: 1rem; letter-spacing: -0.005em;
+    transition: background-color .25s var(--ease-out-quart), color .25s, transform .25s var(--ease-out-quart), box-shadow .25s;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--color-emerald); color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.15) inset, 0 8px 24px -12px rgba(30,122,90,.7); }
+  .btn-primary:hover { background: var(--color-emerald-600); transform: translateY(-1px); }
+  .btn-ghost { color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-rule); }
+  .btn-ghost:hover { box-shadow: inset 0 0 0 1px var(--color-ink); }
+  .on-dark .btn-ghost { color: var(--color-paper); box-shadow: inset 0 0 0 1px rgba(245,243,236,.25); }
+  .on-dark .btn-ghost:hover { box-shadow: inset 0 0 0 1px var(--color-paper); }
+  .btn-mint { background: var(--color-mint); color: var(--color-jade-950); }
+  .btn-mint:hover { background: #6fe0bf; transform: translateY(-1px); }
+
+  /* Hairline "crop marks" around a box: corners drawn with gradients */
+  .crop {
+    --c: var(--color-ink);
+    --l: 14px;
+    --o: -10px;
+    position: relative;
+  }
+  .crop::before {
+    content: ""; position: absolute; inset: var(--o); pointer-events: none;
+    background:
+      linear-gradient(var(--c),var(--c)) top left / var(--l) 1px no-repeat,
+      linear-gradient(var(--c),var(--c)) top left / 1px var(--l) no-repeat,
+      linear-gradient(var(--c),var(--c)) top right / var(--l) 1px no-repeat,
+      linear-gradient(var(--c),var(--c)) top right / 1px var(--l) no-repeat,
+      linear-gradient(var(--c),var(--c)) bottom left / var(--l) 1px no-repeat,
+      linear-gradient(var(--c),var(--c)) bottom left / 1px var(--l) no-repeat,
+      linear-gradient(var(--c),var(--c)) bottom right / var(--l) 1px no-repeat,
+      linear-gradient(var(--c),var(--c)) bottom right / 1px var(--l) no-repeat;
+    opacity: .55;
+  }
+
+  /* Subtle paper grain for dark "ink" sections */
+  .grain { position: relative; isolation: isolate; }
+  .grain::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: .06; mix-blend-mode: overlay;
+  }
+
+  /* Reveal-on-scroll (progressively enhanced; content visible without JS) */
+  .js [data-reveal] {
+    opacity: 0; transform: translateY(18px);
+    transition: opacity .9s var(--ease-out-expo), transform .9s var(--ease-out-expo);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+  .js [data-reveal].is-in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  }
+}

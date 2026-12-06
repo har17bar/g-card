@@ -1,0 +1,29 @@
+---
+import Base from '~/layouts/Base.astro';
+import Logo from '~/components/Logo.astro';
+import { ui, localePath, locales, langMeta } from '~/i18n/ui';
+---
+<Base locale="hy" title="404 — PrintPlace" description="">
+  <meta name="robots" content="noindex" slot="head" />
+  <main id="main" class="nf on-dark grain">
+    <div class="shell flex min-h-svh flex-col py-8">
+      <a href="/" aria-label="PrintPlace"><Logo tone="paper" /></a>
+      <div class="my-auto py-16">
+        <p class="display nf-num" aria-hidden="true">404</p>
+        <ul class="mt-10 grid gap-6 lg:grid-cols-3">
+          {locales.map((l) => (
+            <li lang={langMeta[l].htmlLang} class="border-t border-white/15 pt-5">
+              <p class="display text-2xl text-paper">{ui[l].notFound.title}</p>
+              <p class="mt-1 text-sage">{ui[l].notFound.text}</p>
+              <a href={localePath(l, '/')} class="mt-4 inline-block font-semibold text-mint underline decoration-mint/40 underline-offset-4 hover:decoration-mint">{ui[l].notFound.back} →</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </main>
+</Base>
+<style>
+  .nf { background: var(--color-jade-950); color: var(--color-paper); }
+  .nf-num { font-size: clamp(7rem, 26vw, 22rem); line-height: .8; color: var(--color-mint); letter-spacing: -0.05em; }
+</style>

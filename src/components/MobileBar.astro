@@ -1,0 +1,38 @@
+---
+import Icon from './Icon.astro';
+import { ui, type Locale } from '~/i18n/ui';
+import { business, waLink } from '~/data/business';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = ui[locale];
+---
+<div class="mbar" data-mbar>
+  <a href={`tel:${business.phones[0].tel}`} class="mbar-btn"><Icon name="phone" size={18} />{t.call}</a>
+  <a href={waLink()} class="mbar-btn primary" target="_blank" rel="noopener"><Icon name="whatsapp" size={19} />WhatsApp</a>
+</div>
+
+<style>
+  .mbar {
+    position: fixed; z-index: 40; display: none; left: .75rem; right: .75rem; bottom: max(.75rem, env(safe-area-inset-bottom));
+    grid-template-columns: 1fr 1.4fr; gap: .5rem; padding: .45rem;
+    border-radius: 999px; background: var(--color-ink);
+    box-shadow: 0 12px 32px -12px rgba(11,29,26,.6);
+    translate: 0 140%; transition: translate .5s var(--ease-out-expo);
+  }
+  .mbar.is-on { translate: 0 0; }
+  @media (max-width: 1023px) { .mbar { display: grid; } }
+  .mbar-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 3rem; border-radius: 999px; font-weight: 600; color: var(--color-paper); }
+  .mbar-btn.primary { background: var(--color-mint); color: var(--color-jade-950); }
+  @media (prefers-reduced-motion: reduce) { .mbar { transition: none; } }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-mbar]')!;
+  const hero = document.querySelector('[data-hero]');
+  const footer = document.querySelector('[data-footer]');
+  let pastHero = false, atFooter = false;
+  const sync = () => bar.classList.toggle('is-on', pastHero && !atFooter);
+  if (hero) new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; sync(); }, { rootMargin: '0px 0px -40% 0px' }).observe(hero);
+  else addEventListener('scroll', () => { pastHero = scrollY > 400; sync(); }, { passive: true });
+  if (footer) new IntersectionObserver(([e]) => { atFooter = e.isIntersecting; sync(); }).observe(footer);
+</script>

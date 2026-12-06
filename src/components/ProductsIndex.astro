@@ -1,0 +1,25 @@
+---
+import Page from '~/layouts/Page.astro';
+import Products from './Products.astro';
+import Process from './Process.astro';
+import { ui, type Locale } from '~/i18n/ui';
+import { quickServices } from '~/data/products';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = ui[locale];
+---
+<Page locale={locale} path="/products/" title={t.productsPage.metaTitle} description={t.products.intro}>
+  <Products locale={locale} page />
+  <section class="quick on-dark grain" aria-labelledby="quick-title">
+    <div class="shell py-20 lg:py-28">
+      <h2 id="quick-title" class="slug text-mint" data-reveal>{t.productsPage.quickTitle}</h2>
+      <ul class="mt-8 flex flex-wrap gap-x-10 gap-y-3" data-reveal style="--i:1">
+        {quickServices[locale].map((q, i) => (
+          <li class="display text-paper text-[clamp(1.8rem,4vw,3.4rem)]">{q}{i < quickServices[locale].length - 1 && <span class="ml-10 hidden text-mint sm:inline" aria-hidden="true">·</span>}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <Process locale={locale} compact />
+</Page>
+<style>.quick { background: var(--color-jade-900); color: var(--color-paper); }</style>

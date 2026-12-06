@@ -1,0 +1,121 @@
+---
+import Logo from './Logo.astro';
+import LangSwitch from './LangSwitch.astro';
+import Icon from './Icon.astro';
+import { ui, localePath, type Locale } from '~/i18n/ui';
+import { business, waLink } from '~/data/business';
+
+/** tone=dark: page starts on a dark section, so the unscrolled header uses light text. */
+interface Props { locale: Locale; path?: string; tone?: 'light' | 'dark' }
+const { locale, path = '/', tone = 'light' } = Astro.props;
+const t = ui[locale];
+const home = localePath(locale, '/');
+const links = [
+  { href: localePath(locale, '/products/'), label: t.nav.products, match: '/products/' },
+  { href: `${home}#process`, label: t.nav.process, match: '#' },
+  { href: localePath(locale, '/contact/'), label: t.nav.contact, match: '/contact/' },
+];
+const isCurrent = (m: string) => m !== '#' && path.startsWith(m);
+---
+<header class:list={['site-header', tone === 'dark' && 'is-dark']} data-header>
+  <div class="shell flex h-full items-center justify-between gap-6">
+    <a href={home} class="shrink-0" aria-label="PrintPlace"><Logo /></a>
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-8 text-[0.95rem]">
+        {links.map((l) => <li><a class="nav-link" href={l.href} aria-current={isCurrent(l.match) ? 'page' : undefined}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <div class="hidden sm:block"><LangSwitch locale={locale} path={path} /></div>
+      <a href={waLink()} class="btn btn-primary hidden !h-11 !px-5 text-[0.95rem] md:inline-flex" target="_blank" rel="noopener">
+        <Icon name="whatsapp" size={18} />{t.writeUs}
+      </a>
+      <button type="button" class="menu-btn grid lg:hidden" data-menu-open aria-haspopup="dialog">
+        <span class="sr-only">{t.menu}</span><Icon name="menu" size={22} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog class="menu on-dark grain" data-menu aria-label={t.menu}>
+  <div class="flex h-full flex-col">
+    <div class="flex h-[4.5rem] items-center justify-between px-5">
+      <Logo tone="paper" />
+      <button type="button" class="menu-btn grid text-paper" data-menu-close><span class="sr-only">{t.close}</span><Icon name="close" size={22} /></button>
+    </div>
+    <nav aria-label="Mobile" class="mt-6 px-5">
+      <ol class="space-y-1">
+        {links.map((l, i) => (
+          <li class="menu-item" style={`--i:${i}`}>
+            <a href={l.href} data-menu-link class="flex items-baseline gap-4 py-2.5 text-paper">
+              <span class="slug text-mint">0{i + 1}</span>
+              <span class="display text-[2.6rem]">{l.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <div class="mt-auto space-y-6 px-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <LangSwitch locale={locale} path={path} size="lg" id="menu" />
+      <div class="grid gap-3">
+        <a href={waLink()} class="btn btn-mint justify-center" target="_blank" rel="noopener"><Icon name="whatsapp" />{t.whatsapp}</a>
+        <a href={`tel:${business.phones[0].tel}`} class="btn btn-ghost justify-center"><Icon name="phone" />{business.phones[0].display}</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .site-header {
+    position: fixed; inset: 0 0 auto 0; z-index: 50; height: 4.5rem;
+    transition: background-color .35s var(--ease-out-quart), box-shadow .35s, height .35s var(--ease-out-quart);
+  }
+  .site-header.is-scrolled {
+    background: color-mix(in oklab, var(--color-paper) 92%, transparent);
+    box-shadow: 0 1px 0 var(--color-rule);
+    backdrop-filter: saturate(1.2) blur(10px);
+    height: 4rem;
+  }
+  .nav-link { position: relative; color: var(--color-ink-2); transition: color .2s; }
+  .nav-link::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: currentColor;
+    transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease-out-quart);
+  }
+  .nav-link:hover, .nav-link[aria-current] { color: var(--color-ink); }
+  .nav-link[aria-current]::after { transform: scaleX(1); }
+  .nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
+  .site-header.is-dark:not(.is-scrolled) :global(.logo),
+  .site-header.is-dark:not(.is-scrolled) .nav-link,
+  .site-header.is-dark:not(.is-scrolled) .menu-btn { color: var(--color-paper); }
+  .site-header.is-dark:not(.is-scrolled) .menu-btn { box-shadow: inset 0 0 0 1px rgba(245,243,236,.25); }
+  .site-header.is-dark:not(.is-scrolled) :global(.lang) { box-shadow: inset 0 0 0 1px rgba(245,243,236,.25); }
+  .site-header.is-dark:not(.is-scrolled) :global(.lang a) { color: var(--color-sage); }
+  .site-header.is-dark:not(.is-scrolled) :global(.lang a[aria-current]) { background: var(--color-mint); color: var(--color-jade-950); }
+  .menu-btn { place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--color-rule); }
+  .menu .menu-btn { box-shadow: inset 0 0 0 1px rgba(245,243,236,.25); }
+
+  .menu {
+    width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+    background: var(--color-jade-900); color: var(--color-paper);
+  }
+  .menu::backdrop { background: transparent; }
+  .menu[open] { animation: menu-in .45s var(--ease-out-expo); }
+  .menu[open] .menu-item { animation: item-in .6s var(--ease-out-expo) both; animation-delay: calc(80ms + var(--i) * 50ms); }
+  @keyframes menu-in { from { opacity: 0; } }
+  @keyframes item-in { from { opacity: 0; transform: translateY(14px); } }
+  @media (prefers-reduced-motion: reduce) { .menu[open], .menu[open] .menu-item { animation: none; } }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 8);
+  onScroll();
+  addEventListener('scroll', onScroll, { passive: true });
+
+  const dlg = document.querySelector<HTMLDialogElement>('[data-menu]')!;
+  document.querySelector('[data-menu-open]')?.addEventListener('click', () => dlg.showModal());
+  document.querySelector('[data-menu-close]')?.addEventListener('click', () => dlg.close());
+  dlg.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => dlg.close()));
+</script>

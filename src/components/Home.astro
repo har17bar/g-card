@@ -1,0 +1,18 @@
+---
+import Page from '~/layouts/Page.astro';
+import Hero from './Hero.astro';
+import Products from './Products.astro';
+import Details from './Details.astro';
+import Process from './Process.astro';
+import Visit from './Visit.astro';
+import type { Locale } from '~/i18n/ui';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+---
+<Page locale={locale} path="/">
+  <Hero locale={locale} />
+  <Products locale={locale} />
+  <Details locale={locale} />
+  <Process locale={locale} />
+  <Visit locale={locale} />
+</Page>

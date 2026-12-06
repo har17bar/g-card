@@ -1,0 +1,173 @@
+---
+/**
+ * "Details" — a scroll sequence. Desktop: a sticky index on the left lights up
+ * the material whose panel is in view on the right. Mobile: text + panel pairs.
+ */
+import Mockup from './mockups/Mockup.astro';
+import Icon from './Icon.astro';
+import { ui, type Locale } from '~/i18n/ui';
+import { business } from '~/data/business';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = ui[locale];
+const items = t.details.items;
+---
+<section id="details" class="details on-dark grain" data-details data-active="0" aria-labelledby="details-title">
+  <div class="shell py-24 lg:py-36">
+    <div class="max-w-3xl">
+      <p class="slug text-mint" data-reveal>{t.details.slug}</p>
+      <h2 id="details-title" class="display mt-5 text-[clamp(2.4rem,5.6vw,4.8rem)] text-paper" data-reveal style="--i:1">{t.details.title}</h2>
+    </div>
+
+    <div class="dt mt-14 lg:mt-20">
+      <!-- Sticky index (desktop) -->
+      <ol class="dt-index" aria-hidden="true">
+        {items.map((it, i) => (
+          <li class="dt-item" data-i={i}>
+            <span class="dt-bar"><i></i></span>
+            <span class="dt-num">0{i + 1}</span>
+            <span class="dt-title display">{it.t}</span>
+            <span class="dt-desc"><span>{it.d}</span></span>
+          </li>
+        ))}
+      </ol>
+
+      <!-- Panels -->
+      <div class="dt-panels">
+        {items.map((it, i) => (
+          <article class="dt-step" data-step={i}>
+            <div class="dt-copy-m">
+              <span class="dt-num">0{i + 1}</span>
+              <h3 class="display text-[clamp(1.9rem,6vw,2.4rem)] text-paper">{it.t}</h3>
+              <p class="mt-3 text-sage">{it.d}</p>
+            </div>
+            <h3 class="sr-only">{it.t}</h3>
+            <div class:list={['panel crop', `panel-${i}`]} data-reveal aria-hidden="true">
+              {i === 0 && (<>
+                <div class="pz lam-back"><Mockup kind="menu" variant="wine" light={95} /></div>
+                <div class="pz lam-front"><Mockup kind="menu" variant="cafe" light={135} /></div>
+                <div class="sweep"></div>
+              </>)}
+              {i === 1 && (<>
+                <div class="pz pc pc-1"><Mockup kind="plastic" variant="gift" light={140} /></div>
+                <div class="pz pc pc-2"><Mockup kind="plastic" variant="pp" light={120} /></div>
+                <div class="pz pc pc-3"><Mockup kind="plastic" variant="cafe" light={100} /></div>
+              </>)}
+              {i === 2 && (<>
+                <div class="pz sk sk-label"><Mockup kind="label" variant="honey" /></div>
+                <div class="pz sk sk-1"><Mockup kind="sticker" variant="new" /></div>
+                <div class="pz sk sk-2"><Mockup kind="sticker" variant="pp" /></div>
+              </>)}
+              <span class="panel-cap slug">{t.product.sample}</span>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <p class="mt-20 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-white/10 pt-8 text-sm text-sage lg:mt-24" data-reveal>
+      <span>{t.details.note}</span>
+      <a href={business.instagram} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-semibold text-paper underline decoration-white/30 underline-offset-4 hover:decoration-mint">
+        <Icon name="instagram" size={16} />@printplace.am
+      </a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .details { background: var(--color-jade-900); color: var(--color-paper); }
+  .dt-num { display: block; font-family: var(--font-mono); color: var(--color-mint); font-size: .78rem; letter-spacing: .1em; }
+
+  /* ---- Mobile / default: stacked text + panel ---- */
+  .dt-index { display: none; }
+  .dt-panels { display: grid; gap: 4.5rem; }
+  .dt-copy-m { margin-bottom: 1.75rem; }
+  .dt-copy-m .dt-num { margin-bottom: .75rem; }
+
+  .panel {
+    --c: var(--color-mint); --o: -12px;
+    position: relative; aspect-ratio: 4 / 3.3; border-radius: 6px;
+    background: radial-gradient(120% 90% at 30% 20%, #1d4239 0%, var(--color-jade-800) 55%, #122d27 100%);
+    container-type: size;
+  }
+  .panel-cap { position: absolute; left: 1rem; bottom: .9rem; font-size: .62rem; color: rgba(169,189,182,.7); }
+  .pz { position: absolute; }
+
+  /* 1 · Lamination: a light sweep passes over the menus */
+  .lam-back { width: 32cqw; left: 55%; top: 50%; translate: -50% -50%; rotate: 7deg; }
+  .lam-front { width: 33cqw; left: 37%; top: 48%; translate: -50% -50%; rotate: -6deg; }
+  .sweep { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
+  .sweep::before {
+    content: ""; position: absolute; top: -20%; bottom: -20%; width: 22%; left: -30%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent); rotate: 14deg; mix-blend-mode: soft-light;
+  }
+  .panel.is-in .sweep::before { animation: sweep 2.4s .5s var(--ease-out-quart) both; }
+  .panel-0:hover .sweep::before { animation: sweep 1.6s var(--ease-out-quart) both; }
+  @keyframes sweep { to { left: 120%; } }
+
+  /* 2 · Plastic cards fan out */
+  .pc { width: 46cqw; left: 50%; top: 50%; translate: -50% -50%; transition: rotate 1.2s var(--ease-out-expo), translate 1.2s var(--ease-out-expo); transition-delay: .25s; }
+  .panel.is-in .pc-1 { rotate: -16deg; translate: -78% -62%; }
+  .panel.is-in .pc-2 { rotate: -4deg; translate: -50% -48%; }
+  .panel.is-in .pc-3 { rotate: 9deg; translate: -22% -32%; }
+
+  /* 3 · Stickers land with a small press */
+  .sk-label { width: 42cqw; left: 12cqw; top: 24cqh; rotate: -5deg; }
+  .sk-1 { width: 25cqw; left: 55cqw; top: 13cqh; rotate: 10deg; }
+  .sk-2 { width: 20cqw; left: 64cqw; top: 55cqh; rotate: -12deg; }
+  .js .sk { transition: scale .7s var(--ease-out-expo), opacity .5s; scale: 1.15; opacity: 0; }
+  .js .panel.is-in .sk { scale: 1; opacity: 1; }
+  .js .panel.is-in .sk-1 { transition-delay: .35s; }
+  .js .panel.is-in .sk-2 { transition-delay: .55s; }
+
+  /* ---- Desktop: sticky index + scrolling panels ---- */
+  @media (min-width: 1024px) {
+    .dt { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2rem; }
+    .dt-index { display: block; grid-column: 1 / span 4; position: sticky; top: 26vh; align-self: start; }
+    .dt-panels { grid-column: 6 / span 7; gap: 0; }
+    .dt-step { min-height: 78vh; display: flex; align-items: center; }
+    .dt-step .panel { width: 100%; }
+    .dt-copy-m { display: none; }
+
+    .dt-item { position: relative; padding: 1.4rem 0 1.4rem 1.6rem; display: grid; gap: .45rem; }
+    .dt-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: rgba(245,243,236,.12); }
+    .dt-bar i { position: absolute; inset: 0; background: var(--color-mint); transform: scaleY(0); transform-origin: top; transition: transform .7s var(--ease-out-expo); }
+    .dt-title { font-size: clamp(1.8rem, 2.6vw, 2.5rem); color: rgba(245,243,236,.38); transition: color .5s var(--ease-out-quart); }
+    .dt-item .dt-num { color: rgba(79,209,171,.45); transition: color .5s; }
+    .dt-desc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--ease-out-expo), opacity .5s; opacity: 0; }
+    .dt-desc > span { overflow: hidden; color: var(--color-sage); max-width: 22rem; }
+
+    [data-active="0"] .dt-item[data-i="0"] .dt-title,
+    [data-active="1"] .dt-item[data-i="1"] .dt-title,
+    [data-active="2"] .dt-item[data-i="2"] .dt-title { color: var(--color-paper); }
+    [data-active="0"] .dt-item[data-i="0"] .dt-num,
+    [data-active="1"] .dt-item[data-i="1"] .dt-num,
+    [data-active="2"] .dt-item[data-i="2"] .dt-num { color: var(--color-mint); }
+    [data-active="0"] .dt-item[data-i="0"] .dt-bar i,
+    [data-active="1"] .dt-item[data-i="1"] .dt-bar i,
+    [data-active="2"] .dt-item[data-i="2"] .dt-bar i { transform: scaleY(1); }
+    [data-active="0"] .dt-item[data-i="0"] .dt-desc,
+    [data-active="1"] .dt-item[data-i="1"] .dt-desc,
+    [data-active="2"] .dt-item[data-i="2"] .dt-desc { grid-template-rows: 1fr; opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pc, .js .sk, .dt-bar i, .dt-title, .dt-desc { transition: none; }
+    .pc-1 { rotate: -16deg; translate: -78% -62%; }
+    .pc-2 { rotate: -4deg; translate: -50% -48%; }
+    .pc-3 { rotate: 9deg; translate: -22% -32%; }
+    .js .sk { scale: 1; opacity: 1; }
+    .panel.is-in .sweep::before { animation: none; }
+  }
+</style>
+
+<script>
+  const sec = document.querySelector<HTMLElement>('[data-details]');
+  if (sec) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) sec.dataset.active = (e.target as HTMLElement).dataset.step!;
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    sec.querySelectorAll('[data-step]').forEach((el) => io.observe(el));
+  }
+</script>

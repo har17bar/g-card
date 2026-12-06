@@ -1,0 +1,349 @@
+---
+/**
+ * Print-product mockups drawn in HTML/CSS/SVG.
+ * All designs are ILLUSTRATIVE SAMPLES: PrintPlace's own stationery or
+ * generic placeholder designs (no real brands, no real customer work).
+ * Sizes are container units (cqw) so a mockup scales to any width.
+ *
+ * Realism layers: paper/plastic grain, edge thickness (hard offset shadow),
+ * contact + ambient shadow, and a light-dependent sheen (`light` = angle).
+ */
+import type { MockupKind } from '~/data/products';
+
+export type Variant =
+  | 'pp' | 'pp-paper' | 'bakery' | 'studio'          // card
+  | 'cafe' | 'gift'                                    // plastic (+ pp)
+  | 'hello' | 'new'                                    // sticker (+ pp)
+  | 'wine'                                             // menu (+ cafe)
+  | 'jam' | 'honey'                                    // label
+  | 'staff' | 'speaker'                                // badge
+  | 'coaster' | 'acrylic';                             // uv
+
+interface Props { kind: MockupKind; variant?: Variant; light?: number; class?: string }
+const { kind, class: cls = '', light = 115 } = Astro.props;
+const defaults: Record<MockupKind, Variant> = {
+  card: 'pp', plastic: 'pp', sticker: 'pp', menu: 'cafe', label: 'jam', badge: 'staff', uv: 'coaster',
+};
+const v = Astro.props.variant ?? defaults[kind];
+
+const bars = (seed: number, n = 46) => {
+  let s = seed; const out: { x: number; w: number }[] = []; let x = 0;
+  for (let i = 0; i < n; i++) { s = (s * 9301 + 49297) % 233280; const w = 1 + (s % 3); if (i % 2 === 0) out.push({ x, w }); x += w; }
+  return { out, total: x };
+};
+const bc = bars(7), bc2 = bars(42, 40);
+const menus = {
+  cafe: { slug: 'ՆՄՈՒՇ · SAMPLE', title: 'Մենյու', items: ['Էսպրեսո', 'Կապուչինո', 'Ֆիլտր սուրճ', 'Թեյ', 'Կրուասան', 'Գաթա'] },
+  wine: { slug: 'ՆՄՈՒՇ · SAMPLE', title: 'Գինու քարտ', items: ['Արենի', 'Ոսկեհատ', 'Խնդողնի', 'Վարդագույն', 'Կարմիր անապակ', 'Սպիտակ անապակ'] },
+};
+const menu = menus[v === 'wine' ? 'wine' : 'cafe'];
+// Scalloped sticker outline
+const scallop = (() => {
+  const n = 18, R = 96, r = 8; let d = '';
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const x = 100 + Math.cos(a) * (R - r), y = 100 + Math.sin(a) * (R - r);
+    d += i === 0 ? `M${x.toFixed(1)},${y.toFixed(1)}` : ` A${r + 6},${r + 6} 0 0,1 ${x.toFixed(1)},${y.toFixed(1)}`;
+  }
+  return d + 'Z';
+})();
+---
+<div class:list={['mk', `mk-${kind}`, `v-${v}`, cls]} style={`--la:${light}deg`} aria-hidden="true">
+
+  {kind === 'card' && (
+    <div class="obj card tex">
+      {(v === 'pp' || v === 'pp-paper') && (<>
+        <div class="c-mono"><span>P</span></div>
+        <div class="c-line"></div>
+        <div class="c-word">PRINT PLACE</div>
+        <div class="c-meta">+374 94 66 96 90<br />Davtashen · Yerevan</div>
+      </>)}
+      {v === 'bakery' && (<>
+        <svg class="bk-wheat" viewBox="0 0 40 60"><path d="M20 58V8M20 18c-6-2-9-7-9-12 5 1 9 5 9 12zM20 18c6-2 9-7 9-12-5 1-9 5-9 12zM20 30c-6-2-9-7-9-12 5 1 9 5 9 12zM20 30c6-2 9-7 9-12-5 1-9 5-9 12zM20 42c-6-2-9-7-9-12 5 1 9 5 9 12zM20 42c6-2 9-7 9-12-5 1-9 5-9 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+        <div class="bk-word">Հացատուն</div>
+        <div class="bk-sub">BAKERY · SAMPLE</div>
+        <div class="bk-meta">Անուն Ազգանուն<br />+374 00 00 00 00</div>
+      </>)}
+      {v === 'studio' && (<>
+        <div class="sd-word">Studio</div>
+        <div class="sd-rule"></div>
+        <div class="sd-meta"><b>Անուն Ազգանուն</b><br />Design studio<br />name@example.am</div>
+        <div class="sd-dot"></div>
+      </>)}
+      <div class="sheen"></div>
+    </div>
+  )}
+
+  {kind === 'plastic' && (
+    <div class="obj plastic tex">
+      {v === 'cafe' && <svg class="cf-cup" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#f3ead6" stroke-width="2.5" /><circle cx="50" cy="50" r="30" fill="none" stroke="#f3ead6" stroke-width="1.2" opacity=".6" /><path d="M38 40h20v12a10 10 0 0 1-20 0zM58 43h4a4 4 0 0 1 0 8h-4" fill="none" stroke="#f3ead6" stroke-width="2.5" stroke-linejoin="round" /></svg>}
+      {v === 'gift' && <div class="gf-lines"></div>}
+      <div class="pl-top">
+        <span class:list={['pl-word', v === 'gift' && 'gf-foil']}>{v === 'cafe' ? 'ՍՐՃԱՐԱՆ' : v === 'gift' ? 'GIFT CARD' : 'PRINT PLACE'}</span>
+        <span class="pl-kind">{v === 'pp' ? 'LOYALTY' : 'SAMPLE'}</span>
+      </div>
+      <div class:list={['pl-big', v === 'gift' && 'gf-foil']}>
+        {v === 'cafe' ? <>Բոնուս<br />քարտ</> : v === 'gift' ? <>Նվեր<br />քարտ</> : <>ԶԵՂՉԻ<br />ՔԱՐՏ</>}
+      </div>
+      <div class="pl-bar">
+        <svg viewBox={`0 0 ${bc.total} 20`} preserveAspectRatio="none">{bc.out.map((b) => <rect x={b.x} y="0" width={b.w} height="20" fill="#121a1c" />)}</svg>
+        <span>0000 0427 2026</span>
+      </div>
+      <div class="sheen strong"></div>
+    </div>
+  )}
+
+  {kind === 'sticker' && (
+    <div class="obj sticker">
+      {v === 'pp' && (
+        <div class="st-body tex">
+          <svg viewBox="0 0 200 200" class="st-ring"><defs><path id="stc" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" /></defs><text><textPath href="#stc" textLength="462">ՏՊՎԱԾ Է ԵՐԵՎԱՆՈՒՄ • PRINTED IN YEREVAN • </textPath></text></svg>
+          <div class="st-core"><span>P</span></div>
+        </div>
+      )}
+      {v === 'hello' && (
+        <div class="st-body tex hl"><span class="hl-word">Բարև</span><span class="hl-sub">HELLO · ПРИВЕТ</span></div>
+      )}
+      {v === 'new' && (
+        <div class="st-scallop">
+          <svg viewBox="0 0 200 200"><path d={scallop} fill="#fbfaf6" /><path d={scallop} fill="#b9694d" transform="translate(100 100) scale(.88) translate(-100 -100)" /></svg>
+          <span class="nw-word">ՆՈՐ</span><span class="nw-sub">NEW · SAMPLE</span>
+        </div>
+      )}
+      <div class="sheen round"></div>
+    </div>
+  )}
+
+  {kind === 'menu' && (
+    <div class="obj menu tex">
+      <div class="mn-head"><span class="mn-slug">{menu.slug}</span><span class="mn-title">{menu.title}</span></div>
+      <ul class="mn-list">{menu.items.map((t) => <li><span>{t}</span><i></i></li>)}</ul>
+      <div class="mn-foot"></div>
+      <div class="sheen lam"></div>
+    </div>
+  )}
+
+  {kind === 'label' && (
+    <div class="obj label tex">
+      {v === 'honey' ? <div class="hn-hex"></div> : <div class="lb-band"></div>}
+      <div class="lb-name">{v === 'honey' ? 'Մեղր' : 'Ծիրանի ջեմ'}</div>
+      <div class="lb-sub">{v === 'honey' ? 'Honey · 500 g · sample' : 'Apricot jam · 250 g'}</div>
+      <svg class="lb-bar" viewBox={`0 0 ${bc2.total} 20`} preserveAspectRatio="none">{bc2.out.map((b) => <rect x={b.x} y="0" width={b.w} height="20" fill="#121a1c" />)}</svg>
+      <div class="sheen"></div>
+    </div>
+  )}
+
+  {kind === 'badge' && (
+    <div class="obj badge-wrap">
+      <div class="bd-strap"></div>
+      <div class="bd-clip"></div>
+      <div class="badge tex">
+        <div class="bd-hole"></div>
+        <div class="bd-head">{v === 'speaker' ? 'SPEAKER' : 'STAFF'}</div>
+        <div class="bd-name">Անուն<br />Ազգանուն</div>
+        <div class="bd-role">{v === 'speaker' ? 'ԲԱՆԱԽՈՍ' : 'ԿԱԶՄԱԿԵՐՊԻՉ'}</div>
+        <div class="sheen"></div>
+      </div>
+    </div>
+  )}
+
+  {kind === 'uv' && v !== 'acrylic' && (
+    <div class="obj coaster">
+      <div class="co-face">
+        <svg viewBox="0 0 100 100" class="co-print">
+          <circle cx="66" cy="36" r="9" fill="#e8a25c" />
+          <path d="M14 70 L36 42 L44 50 L58 30 L86 70 Z" fill="#0f2622" />
+          <path d="M51 38 L58 30 L64 38 L60 37 L57 40 L54 37 Z" fill="#fbfaf6" />
+          <path d="M14 70 H86" stroke="#1e7a5a" stroke-width="2.4" />
+          <text x="50" y="83" text-anchor="middle">ԱՐԱՐԱՏ</text>
+        </svg>
+      </div>
+    </div>
+  )}
+  {kind === 'uv' && v === 'acrylic' && (
+    <div class="obj acrylic">
+      <div class="ac-face">
+        <span class="ac-slug">SAMPLE · ՆՄՈՒՇ</span>
+        <span class="ac-word">Բաց է</span>
+        <span class="ac-sub">OPEN · ОТКРЫТО</span>
+        <i class="bolt b1"></i><i class="bolt b2"></i><i class="bolt b3"></i><i class="bolt b4"></i>
+      </div>
+    </div>
+  )}
+</div>
+
+<style>
+  .mk { container-type: inline-size; width: 100%; --tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .obj { position: relative; width: 100%; }
+
+  /* Grain: paper fibres / plastic micro-texture */
+  .tex { isolation: isolate; }
+  .tex::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+    background-image: var(--tex); background-size: 60cqw; opacity: .22; mix-blend-mode: multiply;
+  }
+  /* Light-dependent sheen */
+  .sheen {
+    position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 4;
+    background: linear-gradient(var(--la), rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 38%, rgba(0,0,0,.08) 100%);
+  }
+  .sheen.strong { background:
+      linear-gradient(var(--la), rgba(255,255,255,0) 22%, rgba(255,255,255,.32) 40%, rgba(255,255,255,0) 56%),
+      linear-gradient(var(--la), rgba(255,255,255,.1), rgba(0,0,0,.12)); }
+  .sheen.lam { background: linear-gradient(var(--la), rgba(255,255,255,0) 30%, rgba(255,255,255,.5) 45%, rgba(255,255,255,0) 60%); mix-blend-mode: soft-light; }
+  .sheen.round { border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.28), rgba(255,255,255,0) 45%, rgba(0,0,0,.08) 100%); }
+
+  /* Shadows: hard edge (stock thickness) + contact + ambient. Light from top-left. */
+  .card, .plastic, .menu, .label, .badge {
+    --edge: rgba(11,29,26,.35);
+    box-shadow:
+      0.12cqw 0.32cqw 0 0 var(--edge),
+      0.3cqw 0.6cqw 0.8cqw rgba(11,29,26,.22),
+      1.5cqw 3cqw 5cqw -1cqw rgba(11,29,26,.24),
+      4cqw 9cqw 14cqw -6cqw rgba(11,29,26,.30);
+  }
+
+  /* ---------------- Business card 90×50 ---------------- */
+  .card { aspect-ratio: 90 / 50; border-radius: 1.2cqw; overflow: hidden; color: #f5f3ec; --edge: #06120f;
+    background: radial-gradient(120% 140% at 0% 0%, #1b4038 0%, #0f2622 55%, #0b1d1a 100%); }
+  .c-mono { position: absolute; top: 9cqw; right: 8cqw; width: 11cqw; height: 11cqw; border-radius: 50%; border: 0.45cqw solid #4fd1ab; display: grid; place-items: center; }
+  .c-mono span { font-family: var(--font-display); font-size: 6.5cqw; font-weight: 500; color: #4fd1ab; line-height: 1; transform: translateY(.3cqw); }
+  .c-line { position: absolute; left: 8cqw; top: 9cqw; width: 6cqw; height: 0.45cqw; background: #4fd1ab; }
+  .c-word { position: absolute; left: 8cqw; bottom: 16cqw; font-weight: 700; font-size: 6cqw; letter-spacing: .14em; }
+  .c-meta { position: absolute; left: 8cqw; bottom: 6.5cqw; font-family: var(--font-mono); font-size: 2.7cqw; letter-spacing: .06em; color: #a9bdb6; line-height: 1.45; }
+  .v-pp-paper .card { background: radial-gradient(120% 140% at 0% 0%, #ffffff 0%, #f5f3ec 60%, #e7e3d7 100%); color: #0f2622; --edge: #cfc9b8; }
+  .v-pp-paper .c-meta { color: #5a6563; }
+  .v-pp-paper .c-mono { border-color: #1e7a5a; }
+  .v-pp-paper .c-mono span { color: #1e7a5a; }
+  .v-pp-paper .c-line { background: #1e7a5a; }
+
+  .v-bakery .card { background: radial-gradient(130% 120% at 10% 0%, #fdf8ee 0%, #f3ead6 70%, #e9dcc0 100%); color: #8a3f27; --edge: #d8c7a4; }
+  .bk-wheat { position: absolute; right: 9cqw; top: 8cqw; width: 9cqw; color: #b9694d; }
+  .bk-word { position: absolute; left: 8cqw; top: 9cqw; font-family: var(--font-display); font-stretch: 87%; font-size: 10cqw; letter-spacing: -0.02em; }
+  .bk-sub { position: absolute; left: 8.3cqw; top: 23cqw; font-family: var(--font-mono); font-size: 2.6cqw; letter-spacing: .18em; color: #b9694d; }
+  .bk-meta { position: absolute; left: 8cqw; bottom: 6cqw; font-size: 2.9cqw; line-height: 1.45; color: #5d4a3a; }
+
+  .v-studio .card { background: radial-gradient(120% 140% at 100% 0%, #2b3537 0%, #161d1f 60%, #0e1314 100%); --edge: #050707; }
+  .sd-word { position: absolute; left: 7.5cqw; top: 5cqw; font-family: var(--font-display); font-weight: 300; font-stretch: 75%; font-size: 15cqw; color: #e8a25c; letter-spacing: -0.03em; }
+  .sd-rule { position: absolute; left: 8cqw; right: 8cqw; top: 28cqw; height: 0.25cqw; background: rgba(232,162,92,.5); }
+  .sd-meta { position: absolute; left: 8cqw; bottom: 5cqw; font-family: var(--font-mono); font-size: 2.6cqw; line-height: 1.5; color: #a9bdb6; letter-spacing: .04em; }
+  .sd-meta b { color: #f5f3ec; font-weight: 500; font-family: var(--font-sans); font-size: 3cqw; letter-spacing: 0; }
+  .sd-dot { position: absolute; right: 8cqw; bottom: 7cqw; width: 5cqw; height: 5cqw; border-radius: 50%; background: #e8a25c; }
+
+  /* ---------------- Plastic card ID-1 ---------------- */
+  .plastic { aspect-ratio: 85.6 / 54; border-radius: 4.5cqw; overflow: hidden; color: #f5f3ec; --edge: #0d3a2c;
+    background: linear-gradient(135deg, #2ea57f 0%, #1e7a5a 38%, #12352d 100%); }
+  .plastic.tex::before { opacity: .1; }
+  .v-pp .plastic::after, .v-cafe .plastic::after { content: ""; position: absolute; inset: 0;
+    background: repeating-radial-gradient(circle at 110% -10%, rgba(255,255,255,.07) 0 0.4cqw, transparent 0.4cqw 2.2cqw); }
+  .pl-top { position: absolute; left: 7cqw; right: 7cqw; top: 7cqw; display: flex; justify-content: space-between; align-items: baseline; z-index: 1; }
+  .pl-word { font-weight: 700; letter-spacing: .14em; font-size: 4.6cqw; }
+  .pl-kind { font-family: var(--font-mono); font-size: 3cqw; letter-spacing: .12em; color: #bff3e2; }
+  .pl-big { position: absolute; left: 7cqw; top: 19cqw; font-family: var(--font-display); font-stretch: 87%; font-size: 9.5cqw; line-height: .98; letter-spacing: -0.01em; z-index: 1; }
+  .pl-bar { position: absolute; left: 7cqw; bottom: 7cqw; width: 42cqw; background: #f5f3ec; border-radius: 1cqw; padding: 1.6cqw 2cqw 1cqw; z-index: 1; }
+  .pl-bar svg { width: 100%; height: 7cqw; }
+  .pl-bar span { display: block; font-family: var(--font-mono); font-size: 2.3cqw; color: #0b1d1a; letter-spacing: .1em; margin-top: .6cqw; text-align: center; }
+  .v-cafe .plastic { background: linear-gradient(140deg, #cf7d5e 0%, #b9694d 45%, #8a3f27 100%); --edge: #5e2a1a; }
+  .v-cafe .pl-kind { color: #f3ead6; opacity: .8; }
+  .v-cafe .pl-big { font-size: 10.5cqw; }
+  .cf-cup { position: absolute; right: -6cqw; bottom: -6cqw; width: 52cqw; opacity: .85; }
+  .v-gift .plastic { background: radial-gradient(130% 120% at 0% 0%, #2b3537 0%, #121a1c 60%, #0b1012 100%); --edge: #000; }
+  .gf-lines { position: absolute; inset: 0; background: repeating-linear-gradient(115deg, transparent 0 1.6cqw, rgba(232,162,92,.14) 1.6cqw 1.8cqw); }
+  .gf-foil { background: linear-gradient(100deg, #b87b3a 0%, #f2c48d 35%, #e8a25c 55%, #b87b3a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .v-gift .pl-big { font-size: 10.5cqw; }
+  .v-gift .pl-kind { color: #e8a25c; }
+
+  /* ---------------- Stickers (die-cut, white border) ---------------- */
+  .sticker { aspect-ratio: 1; filter: drop-shadow(0.2cqw 0.6cqw 0.5cqw rgba(11,29,26,.3)) drop-shadow(1cqw 4cqw 5cqw rgba(11,29,26,.2)); }
+  .st-body { position: absolute; inset: 0; border-radius: 50%; background: #4fd1ab; border: 3.2cqw solid #fbfaf6; overflow: hidden; }
+  .st-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .st-ring text { font-family: var(--font-mono); font-size: 13px; letter-spacing: .5px; fill: #0b1d1a; font-weight: 500; }
+  .st-core { position: absolute; inset: 27%; border-radius: 50%; background: #0f2622; display: grid; place-items: center; }
+  .st-core span { font-family: var(--font-display); color: #4fd1ab; font-size: 26cqw; line-height: 1; transform: translateY(1cqw); }
+  .hl { background: #e8a25c; display: grid; place-content: center; text-align: center; }
+  .hl-word { font-family: var(--font-display); font-stretch: 87%; font-size: 28cqw; line-height: 1; color: #121a1c; letter-spacing: -0.03em; }
+  .hl-sub { font-family: var(--font-mono); font-size: 6cqw; letter-spacing: .12em; color: #5e2a1a; margin-top: 3cqw; }
+  .st-scallop { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .st-scallop svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .nw-word { position: relative; font-family: var(--font-display); font-stretch: 87%; font-size: 28cqw; line-height: 1; color: #fbfaf6; }
+  .nw-sub { position: relative; font-family: var(--font-mono); font-size: 5.6cqw; letter-spacing: .14em; color: #f3ead6; margin-top: 2cqw; }
+  .v-new .sheen.round { inset: 6%; }
+
+  /* ---------------- Laminated menu A4 ---------------- */
+  .menu { aspect-ratio: 210 / 297; border-radius: 1.8cqw; overflow: hidden; background: #fbfaf6; color: #121a1c; padding: 10cqw 9cqw; --edge: #cfc9b8;
+    outline: 1.2cqw solid rgba(255,255,255,.55); outline-offset: -0.6cqw; }
+  .mn-head { border-bottom: 0.4cqw solid currentColor; padding-bottom: 5cqw; margin-bottom: 6cqw; }
+  .mn-slug { display: block; font-family: var(--font-mono); font-size: 3.2cqw; letter-spacing: .14em; color: #1e7a5a; }
+  .mn-title { display: block; font-family: var(--font-display); font-stretch: 87%; font-size: 14cqw; line-height: 1.05; letter-spacing: -0.02em; margin-top: 2cqw; }
+  .mn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4.4cqw; }
+  .mn-list li { display: flex; align-items: baseline; gap: 2cqw; font-size: 4.6cqw; }
+  .mn-list i { flex: 1; border-bottom: 0.4cqw dotted #9aa3a0; transform: translateY(-1cqw); }
+  .mn-foot { position: absolute; left: 9cqw; right: 9cqw; bottom: 8cqw; height: 1.4cqw; background: linear-gradient(90deg, #0f2622 0 25%, #1e7a5a 25% 50%, #4fd1ab 50% 75%, #ece9df 75%); }
+  .v-wine .menu { background: radial-gradient(120% 90% at 20% 0%, #2e2428 0%, #1a1416 70%); color: #f3ead6; --edge: #000; outline-color: rgba(255,255,255,.1); }
+  .v-wine .menu.tex::before { mix-blend-mode: overlay; opacity: .3; }
+  .v-wine .mn-slug, .v-wine .mn-title { color: #e8a25c; }
+  .v-wine .mn-list i { border-color: rgba(243,234,214,.35); }
+  .v-wine .mn-foot { background: linear-gradient(90deg, #6e2333 0 33%, #b9694d 33% 66%, #e8a25c 66%); }
+
+  /* ---------------- Product label ---------------- */
+  .label { aspect-ratio: 1.55; border-radius: 3cqw; overflow: hidden; background: #f3ead6; color: #121a1c; --edge: #d8c7a4; }
+  .lb-band { position: absolute; left: 0; right: 0; top: 0; height: 22%; background: #1e7a5a; }
+  .lb-band::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1.6cqw; height: 1.6cqw; background: #4fd1ab; }
+  .lb-name { position: absolute; left: 8cqw; top: 32%; font-family: var(--font-display); font-stretch: 87%; font-size: 11cqw; letter-spacing: -0.02em; }
+  .lb-sub { position: absolute; left: 8cqw; top: 56%; font-family: var(--font-mono); font-size: 4cqw; letter-spacing: .06em; color: #5a6563; }
+  .lb-bar { position: absolute; right: 8cqw; bottom: 9cqw; width: 30cqw; height: 13cqw; }
+  .v-honey .label { background: #fdf3dd; }
+  .hn-hex { position: absolute; left: 0; right: 0; top: 0; height: 24%; background: radial-gradient(circle, #f2c48d 0 1.9cqw, transparent 2cqw) 0 0 / 6cqw 6cqw, #e8a25c; }
+  .v-honey .lb-name { color: #8a4b12; }
+
+  /* ---------------- Event badge ---------------- */
+  .badge-wrap { aspect-ratio: 0.62; }
+  .bd-strap { position: absolute; left: 50%; top: 0; width: 15cqw; height: 24%; transform: translateX(-50%);
+    background: linear-gradient(90deg, #12352d 0%, #1e7a5a 30%, #2ea57f 50%, #1e7a5a 70%, #12352d 100%); }
+  .bd-strap::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 .6cqw, transparent .6cqw 1.2cqw); }
+  .bd-clip { position: absolute; left: 50%; top: 20.5%; width: 9cqw; height: 10cqw; transform: translateX(-50%); border-radius: 2cqw 2cqw 3cqw 3cqw;
+    background: linear-gradient(90deg, #8f9794, #e4e1d8 45%, #9aa3a0 70%, #6f7774); box-shadow: 0 .6cqw 1cqw rgba(0,0,0,.3); }
+  .badge { position: absolute; left: 0; right: 0; bottom: 0; top: 28%; border-radius: 4cqw; overflow: hidden; background: #fbfaf6; color: #121a1c; text-align: center; --edge: #cfc9b8; }
+  .bd-hole { position: absolute; left: 50%; top: 5cqw; width: 18cqw; height: 4cqw; transform: translateX(-50%); border-radius: 4cqw; background: #d6d1c3; box-shadow: inset 0 .5cqw .6cqw rgba(0,0,0,.25); }
+  .bd-head { margin-top: 14cqw; background: #0f2622; color: #4fd1ab; font-weight: 700; letter-spacing: .3em; font-size: 9cqw; padding: 3cqw 0 3cqw .3em; }
+  .bd-name { margin-top: 9cqw; font-family: var(--font-display); font-stretch: 87%; font-size: 11cqw; line-height: 1.05; }
+  .bd-role { margin-top: 6cqw; font-family: var(--font-mono); font-size: 4.6cqw; letter-spacing: .12em; color: #1e7a5a; }
+  .v-speaker .bd-head { background: #e8a25c; color: #121a1c; }
+  .v-speaker .bd-role { color: #b9694d; }
+  .v-speaker .bd-strap { background: linear-gradient(90deg, #121a1c 0%, #3a4547 50%, #121a1c 100%); }
+
+  /* ---------------- UV: wooden coaster (end grain + edge) ---------------- */
+  .coaster { aspect-ratio: 1; border-radius: 50%; background: #7a4a28;
+    box-shadow:
+      0.3cqw 2.6cqw 0 0 #5e3519,
+      0.3cqw 2.6cqw 0 0.6cqw rgba(94,53,25,.0),
+      1cqw 5cqw 3cqw 0 rgba(11,29,26,.28),
+      3cqw 11cqw 14cqw -4cqw rgba(11,29,26,.32); }
+  .co-face { position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,240,215,.4), transparent 50%),
+      repeating-radial-gradient(circle at 47% 55%, #c9925f 0 1.5cqw, #b37a49 1.6cqw 1.9cqw, #c48b58 2cqw 3.4cqw, #a86f40 3.5cqw 3.8cqw);
+    box-shadow: inset 0 0 0 0.6cqw rgba(94,53,25,.35), inset -1cqw -1.5cqw 3cqw rgba(94,53,25,.3); }
+  .co-face::after { content: ""; position: absolute; inset: 0; background-image: var(--tex); background-size: 40cqw; opacity: .35; mix-blend-mode: multiply; }
+  .co-print { position: absolute; inset: 16%; width: 68%; height: 68%; mix-blend-mode: multiply; }
+  .co-print text { font: 700 7px var(--font-sans); letter-spacing: 2.5px; fill: #0f2622; }
+
+  /* ---------------- UV: acrylic sign with standoffs ---------------- */
+  .acrylic { aspect-ratio: 1.45; }
+  .ac-face { position: absolute; inset: 0; border-radius: 2cqw; overflow: hidden;
+    background: linear-gradient(var(--la), rgba(255,255,255,.85) 0%, rgba(240,238,230,.7) 45%, rgba(214,209,195,.75) 100%);
+    box-shadow:
+      inset 0 0 0 0.5cqw rgba(255,255,255,.8),
+      inset 0 0 3cqw rgba(255,255,255,.5),
+      0.6cqw 1.6cqw 0 0 rgba(169,189,182,.6),
+      1.5cqw 4cqw 4cqw rgba(11,29,26,.16),
+      4cqw 12cqw 16cqw -6cqw rgba(11,29,26,.3);
+    display: grid; place-content: center; text-align: center; }
+  .ac-face::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--la), rgba(255,255,255,0) 30%, rgba(255,255,255,.6) 42%, rgba(255,255,255,0) 52%); }
+  .ac-slug { position: relative; font-family: var(--font-mono); font-size: 3.2cqw; letter-spacing: .14em; color: #5a6563; }
+  .ac-word { position: relative; font-family: var(--font-display); font-stretch: 87%; font-size: 19cqw; line-height: 1; color: #1e7a5a; letter-spacing: -0.02em; margin-top: 2cqw; }
+  .ac-sub { position: relative; font-family: var(--font-mono); font-size: 3.6cqw; letter-spacing: .16em; color: #0f2622; margin-top: 3cqw; }
+  .bolt { position: absolute; width: 5cqw; height: 5cqw; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #c9cdca 40%, #7d8582 100%); box-shadow: 0.3cqw 0.8cqw 0.8cqw rgba(0,0,0,.25); }
+  .b1 { left: 5cqw; top: 5cqw; } .b2 { right: 5cqw; top: 5cqw; } .b3 { left: 5cqw; bottom: 5cqw; } .b4 { right: 5cqw; bottom: 5cqw; }
+</style>

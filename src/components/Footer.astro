@@ -1,0 +1,112 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import Mockup from './mockups/Mockup.astro';
+import LangSwitch from './LangSwitch.astro';
+import { ui, type Locale } from '~/i18n/ui';
+import { business, waLink } from '~/data/business';
+
+import { localePath } from '~/i18n/ui';
+import { products } from '~/data/products';
+interface Props { locale: Locale; path?: string; cta?: boolean }
+const { locale, path = '/', cta = true } = Astro.props;
+const t = ui[locale];
+const year = new Date().getFullYear();
+const links = [
+  { href: localePath(locale, '/'), label: t.nav.home },
+  { href: localePath(locale, '/products/'), label: t.nav.products },
+  { href: `${localePath(locale, '/')}#process`, label: t.nav.process },
+  { href: localePath(locale, '/contact/'), label: t.nav.contact },
+];
+---
+<footer id="contact" class="foot on-dark grain" data-footer>
+  <!-- Contact call-to-action -->
+  <div class:list={['shell', cta ? 'pt-24 lg:pt-36' : 'pt-16']}>
+    {cta && <div class="grid gap-12 lg:grid-cols-12 lg:gap-8">
+      <div class="lg:col-span-7">
+        <p class="slug text-mint" data-reveal>{t.footer.contact}</p>
+        <h2 class="display mt-6 text-[clamp(2.6rem,6.4vw,5.6rem)] text-paper" data-reveal style="--i:1">
+          <span class="block">{t.cta.title[0]}</span>
+          <span class="block text-mint">{t.cta.title[1]}</span>
+        </h2>
+        <p class="mt-7 max-w-lg text-lg text-sage" data-reveal style="--i:2">{t.cta.text}</p>
+        <div class="mt-10 flex flex-wrap gap-3" data-reveal style="--i:3">
+          <a href={waLink()} class="btn btn-mint" target="_blank" rel="noopener"><Icon name="whatsapp" />{t.whatsapp}</a>
+          <a href={business.instagram} class="btn btn-ghost" target="_blank" rel="noopener"><Icon name="instagram" size={18} />Instagram</a>
+        </div>
+      </div>
+
+      <div class="relative lg:col-span-4 lg:col-start-9 lg:self-end">
+        <div class="cta-card" aria-hidden="true" data-reveal style="--i:1"><Mockup kind="card" variant="pp-paper" light={140} /></div>
+        <ul class="phones" data-reveal style="--i:2">
+          {business.phones.map((p) => (
+            <li>
+              <a href={`tel:${p.tel}`} class="phone group">
+                <span class="display text-[clamp(1.7rem,2.6vw,2.2rem)] text-paper">{p.display}</span>
+                <span class="phone-ic"><Icon name="phone" size={18} /></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>}
+
+    <!-- Colour bar: the one signature print detail -->
+    <div class:list={['colour-bar', cta && 'mt-20 lg:mt-28']} aria-hidden="true">
+      <span style="background:#20493f"></span><span style="background:#1e7a5a"></span><span style="background:#4fd1ab"></span><span style="background:#a9bdb6"></span><span style="background:#ece9df"></span><span style="background:#f5f3ec"></span>
+    </div>
+
+    <div class="grid grid-cols-2 gap-x-6 gap-y-10 py-14 text-sm lg:grid-cols-12">
+      <div class="col-span-2 lg:col-span-3">
+        <Logo tone="paper" />
+        <p class="mt-4 text-sage">{t.footer.tagline}</p>
+        <p class="mt-1 text-sage">{t.visit.address}, {t.visit.city}</p>
+      </div>
+      <nav class="lg:col-span-2" aria-label={t.footer.explore}>
+        <p class="slug text-sage/70">{t.footer.explore}</p>
+        <ul class="mt-4 space-y-2.5">{links.map((l) => <li><a class="text-paper/90 hover:text-mint" href={l.href}>{l.label}</a></li>)}</ul>
+      </nav>
+      <nav class="lg:col-span-3" aria-label={t.nav.products}>
+        <p class="slug text-sage/70">{t.nav.products}</p>
+        <ul class="mt-4 space-y-2.5">{products.map((p) => <li><a class="text-paper/90 hover:text-mint" href={localePath(locale, `/products/${p.id}/`)}>{p.name[locale]}</a></li>)}</ul>
+      </nav>
+      <div class="lg:col-span-2">
+        <p class="slug text-sage/70">{t.footer.follow}</p>
+        <ul class="mt-4 space-y-2.5">
+          <li><a class="text-paper/90 hover:text-mint" href={business.instagram} target="_blank" rel="noopener">Instagram</a></li>
+          <li><a class="text-paper/90 hover:text-mint" href={business.yandexMaps} target="_blank" rel="noopener">{t.visit.yandex}</a></li>
+        </ul>
+      </div>
+      <div class="lg:col-span-2 lg:justify-self-end">
+        <LangSwitch locale={locale} path={path} size="lg" id="footer" class="!p-[3px] [&_a]:!px-3 [&_a]:!py-2 [&_a]:!text-[0.72rem]" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Oversized wordmark, cropped by the page edge like a bleed -->
+  <div class="wordmark" aria-hidden="true">PRINT PLACE</div>
+
+  <div class="shell flex flex-wrap items-center justify-between gap-3 border-t border-white/10 py-6 text-xs text-sage/80">
+    <span>© {year} PrintPlace</span>
+    <span class="slug">{t.footer.prototype}</span>
+  </div>
+</footer>
+
+<style>
+  .foot { background: var(--color-jade-950); color: var(--color-paper); overflow: hidden; }
+  .phones { display: grid; border-top: 1px solid rgba(245,243,236,.12); }
+  .phone { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.3rem 0; border-bottom: 1px solid rgba(245,243,236,.12); }
+  .phone-ic { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(245,243,236,.2); color: var(--color-mint); transition: background-color .3s, color .3s; }
+  .phone:hover .phone-ic { background: var(--color-mint); color: var(--color-jade-950); }
+  .cta-card { display: none; }
+  @media (min-width: 1024px) {
+    .cta-card { display: block; position: absolute; right: 0; bottom: calc(100% + 3.5rem); width: 21rem; rotate: -8deg; }
+    .cta-card.is-in { rotate: -8deg; }
+  }
+  .colour-bar { display: grid; grid-template-columns: repeat(6, 1fr); height: 10px; }
+  .wordmark {
+    font-weight: 700; letter-spacing: .06em; line-height: .78; white-space: nowrap;
+    font-size: 13.6vw; color: rgba(245,243,236,.06); text-align: center;
+    margin-bottom: -2vw; user-select: none;
+  }
+</style>

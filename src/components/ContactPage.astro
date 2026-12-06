@@ -1,0 +1,52 @@
+---
+import Page from '~/layouts/Page.astro';
+import Visit from './Visit.astro';
+import Icon from './Icon.astro';
+import Mockup from './mockups/Mockup.astro';
+import { ui, type Locale } from '~/i18n/ui';
+import { business, waLink } from '~/data/business';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = ui[locale];
+---
+<Page locale={locale} path="/contact/" title={t.contactPage.metaTitle} description={t.contactPage.metaDescription} footerCta={false} headerTone="dark">
+  <section class="cp on-dark grain" data-hero aria-labelledby="cp-title">
+    <div class="shell grid gap-14 pt-36 pb-20 lg:grid-cols-12 lg:gap-8 lg:pt-44 lg:pb-28">
+      <div class="lg:col-span-7">
+        <p class="slug text-mint" data-reveal>{t.contactPage.slug}</p>
+        <h1 id="cp-title" class="display mt-6 text-[clamp(2.6rem,6.4vw,5.6rem)] text-paper" data-reveal style="--i:1">
+          <span class="block">{t.contactPage.title[0]}</span>
+          <span class="block text-mint">{t.contactPage.title[1]}</span>
+        </h1>
+        <p class="mt-7 max-w-lg text-lg text-sage" data-reveal style="--i:2">{t.contactPage.text}</p>
+        <div class="mt-10 flex flex-wrap gap-3" data-reveal style="--i:3">
+          <a href={waLink()} class="btn btn-mint" target="_blank" rel="noopener"><Icon name="whatsapp" />{t.whatsapp}</a>
+          <a href={business.instagram} class="btn btn-ghost" target="_blank" rel="noopener"><Icon name="instagram" size={18} />Instagram</a>
+        </div>
+      </div>
+      <div class="relative lg:col-span-4 lg:col-start-9 lg:self-end">
+        <div class="cp-card" aria-hidden="true" data-reveal style="--i:1"><Mockup kind="card" variant="pp-paper" light={140} /></div>
+        <ul class="phones" data-reveal style="--i:2">
+          {business.phones.map((p) => (
+            <li>
+              <a href={`tel:${p.tel}`} class="phone">
+                <span class="display text-[clamp(1.7rem,2.6vw,2.2rem)] text-paper">{p.display}</span>
+                <span class="phone-ic"><Icon name="phone" size={18} /></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+  <Visit locale={locale} />
+</Page>
+<style>
+  .cp { background: var(--color-jade-950); color: var(--color-paper); }
+  .phones { display: grid; border-top: 1px solid rgba(245,243,236,.12); }
+  .phone { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.3rem 0; border-bottom: 1px solid rgba(245,243,236,.12); }
+  .phone-ic { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(245,243,236,.2); color: var(--color-mint); transition: background-color .3s, color .3s; }
+  .phone:hover .phone-ic { background: var(--color-mint); color: var(--color-jade-950); }
+  .cp-card { display: none; }
+  @media (min-width: 1024px) { .cp-card { display: block; position: absolute; right: 0; bottom: calc(100% + 3rem); width: 20rem; rotate: -8deg; } }
+</style>
